@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>มรสุมเหล็ก — Iron Monsoon</title>
+<meta name="description" content="มรสุมเหล็ก เกมหุ่นรบ 3 มิติบนเบราว์เซอร์ หุ่น 8 ตัว อาวุธ 24 ชิ้น 5 แมพ บอส 5 ตัว เล่นคนเดียวหรือกับเพื่อนได้ถึง 6 คน">
+<meta property="og:title" content="มรสุมเหล็ก — Iron Monsoon">
+<meta property="og:description" content="เกมหุ่นรบ 3 มิติ เล่นกับเพื่อนได้ถึง 6 คน เปิดลิงก์แล้วเล่นได้เลย">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#101a18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101a18'/%3E%3Cpath d='M6 11l5-6 5 4 5-4 5 6-3 13H9z' fill='%23f4f0e2'/%3E%3Cpath d='M10 15h12v3H10z' fill='%23ff4f93'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f0e2;--dim:#b9c7bf;--bg:#101a18;--pan:rgba(13,23,21,.82);--line:rgba(244,240,226,.2);--pink:#ff4f93;--mint:#7fe0c0;--red:#ff6b55}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Chakra Petch","Noto Sans Thai",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#hud{pointer-events:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:rgba(244,240,226,.09);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 14px}
+button:hover{background:rgba(244,240,226,.18)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.pri{background:var(--pink);border-color:var(--pink);color:#1d0a12;font-weight:700}.pri:hover{background:#ff78ac}
+input,select{background:rgba(8,14,13,.7);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 12px;width:100%;-webkit-user-select:text;user-select:text}
+input[type=range]{padding:0;accent-color:var(--pink);background:none;border:0}p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-scr="menu">
+<canvas id="gl"></canvas><canvas id="hud" aria-hidden="true"></canvas>
+
+<style>
+#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:6px;background:radial-gradient(90% 60% at 30% 70%,#b8683a,#3a4a48 55%,#101a18);z-index:20}
+#boot b{font:italic 700 56px/1.1 "Chakra Petch",sans-serif}
+</style>
+<div id="boot"><b>มรสุมเหล็ก</b><p>กำลังสร้างเมือง…</p></div>
+
+<style>
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr) minmax(0,348px);gap:16px;padding:22px;pointer-events:none}
+#menu>section{pointer-events:auto;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+h1{font:italic 700 clamp(44px,6vw,68px)/1.12 "Chakra Petch","Noto Sans Thai",sans-serif;margin:0;text-shadow:0 3px 0 rgba(8,14,13,.55)}
+h1 small{display:block;margin-top:8px;font:600 17px/1.3 "Chakra Petch",sans-serif;color:var(--ink);opacity:.9}
+h2{font-size:17px;font-weight:700;margin:0}.pan{background:var(--pan);border-radius:6px;padding:14px;display:grid;gap:10px}
+#mList{display:grid;grid-template-columns:1fr 1fr;gap:7px}#mList button{text-align:left;display:grid;grid-template-columns:1fr auto;padding:9px 11px;background:var(--pan);border-color:transparent;line-height:1.35}
+#mList b{font-size:18px;grid-column:1/-1}#mList i{display:none}#mList span{grid-column:1/-1;color:var(--dim);font-size:14px}
+#mList button:hover,#mList button:focus-visible{background:#f4f0e2;color:#14211e}#mList button:hover span,#mList button:focus-visible span{color:#3d4f49}#mList button:hover i,#mList button:focus-visible i{color:#c4215f}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row input{flex:1 1 90px;width:auto}
+#net ul,#oB{list-style:none;margin:0;padding:0;display:grid;gap:4px}#net li,#oB li{display:flex;gap:10px;align-items:center;padding:5px 10px;background:rgba(244,240,226,.07);border-radius:3px}#net li span,#oB li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#net li i,#oB i{font-style:normal;color:var(--dim);font-size:14px}#net em{font-style:normal;color:#ff9cc2;font-size:14px}.f span{color:var(--mint)}.e span{color:var(--red)}
+#net{display:grid;gap:9px;font-size:15px}.code b{font-size:28px;letter-spacing:.12em;color:#ff9cc2}.rm{width:100%;text-align:left;margin-top:5px}[aria-pressed=true]{border-color:var(--pink)!important;box-shadow:inset 0 0 0 1px var(--pink)}
+.set{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;font-size:15px}
+#gF{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#gF button{display:grid;padding:6px 2px;line-height:1.3;text-align:center;align-content:center}#gF b{font-size:17px}#gF span{font-size:13px;line-height:1.2}
+#gN b{font-size:24px;line-height:1.2}#gN span{display:block;font-size:14px;color:var(--dim)}#gS{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}#gS dt{color:#ff9cc2}#gS dd{margin:0}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:var(--pan);border-color:transparent;padding:8px 6px}.tabs [aria-selected=true]{background:var(--ink);color:#14211e;font-weight:700}.col{display:flex;flex-direction:column;gap:12px}.pick{display:grid;gap:10px}.sm{font-size:14px;color:var(--dim)}.wide{width:100%}.how{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px}.how claude-share{margin-left:8px}
+#gD{font-size:14.5px;color:var(--dim)}#gD b{color:#ff9cc2}#gB{display:grid;gap:5px;font-size:14px}#gB div{display:grid;grid-template-columns:70px 1fr;align-items:center}#gB i{height:7px;background:rgba(244,240,226,.14)}#gB u{display:block;height:100%;background:var(--ink)}
+.slot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:0 6px}.slot>span{grid-column:1/-1;text-align:left;font-size:13px;color:var(--dim)}.slot b{font-size:18px}.slot em{grid-column:1/-1;font-style:normal;font-size:13.5px;color:var(--dim);margin-top:3px}.slot button{padding:0;font-size:24px;line-height:1}#gW{display:grid;gap:10px}
+#gP{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}#gP button{min-height:34px;padding:0;border-width:2px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}#keys b{color:#ff9cc2;white-space:nowrap}
+@media(max-width:860px){#menu{display:block;overflow-y:auto;pointer-events:auto;padding:16px}#menu>section{overflow:visible;margin-bottom:14px}#menu>i{display:block;height:34vh}}
+@media(max-height:560px) and (min-width:861px){h1{font-size:40px}}
+</style>
+<main id="menu" data-s="menu">
+  <section>
+    <h1>มรสุมเหล็ก<small>Iron Monsoon</small></h1>
+    <div class="tabs" role="tablist"><button id="t1a" role="tab" data-tab="l-play">เล่นเลย</button><button id="t1b" role="tab" data-tab="l-net">เล่นกับเพื่อน</button></div>
+    <div data-pane="l-play" class="col"><div class="pan pick" data-x="a"></div><div id="mList"></div></div>
+    <div data-pane="l-net" class="col" hidden>
+      <div class="pan"><h2>ห้องออนไลน์ สูงสุด 6 คน</h2><div id="net"></div></div>
+      <div class="pan"><h2>แมพและบอสของห้อง</h2><p class="sm">หัวหน้าห้องเป็นคนเลือก</p><div class="pick" data-x="b"></div></div>
+      <div class="pan"><h2>วิธีชวนเพื่อน</h2><ol class="how"><li>กด "สร้างห้อง"</li><li>กด "คัดลอกลิงก์ชวนเพื่อน" แล้วส่งใน Discord หรือ LINE</li><li>เพื่อนเปิดลิงก์แล้วเข้าห้องเองเลย ไม่ต้องสมัครอะไร (หรือใส่รหัส 4 ตัวก็ได้)</li><li>ครบแล้ว หัวหน้าห้องเลือกโหมดแล้วกดเริ่มเกม</li></ol><p class="sm">เครื่องต่อหากันตรง ๆ คนในห้องจึงอาจเห็นที่อยู่ IP ของกัน เล่นกับคนที่รู้จักนะ และถ้าหัวหน้าห้องปิดหน้านี้ แมตช์จะจบ</p></div>
+    </div>
+  </section>
+  <i></i>
+  <section>
+    <div class="tabs" role="tablist"><button id="t2a" role="tab" data-tab="r-mech">หุ่น</button><button id="t2b" role="tab" data-tab="r-gun">อาวุธและสี</button><button id="t2c" role="tab" data-tab="r-set">ตั้งค่า</button></div>
+    <div data-pane="r-mech" class="col"><div class="pan"><div id="gF"></div><p id="gN"></p><p id="gD"></p><div id="gB"></div><dl id="gS"></dl><button id="strip" aria-pressed="false">ถอดเกราะดูโครงใน</button><p class="sm">ลากบนฉากเพื่อหมุนหุ่น</p></div></div>
+    <div data-pane="r-gun" class="col" hidden><div class="pan" id="gW"></div><div class="pan"><h2>สีหุ่น</h2><div id="gP"></div></div></div>
+    <div data-pane="r-set" class="col" hidden><div class="pan"><div class="set">
+      <label for="sName">ชื่อนักบิน</label><input id="sName" maxlength="14" autocomplete="off">
+      <label for="sDiff">ความเก่งบอท</label><select id="sDiff"></select>
+      <label for="s1">ความไวเมาส์</label><input id="s1" type="range" min="0.2" max="3" step="0.05" data-set="sens">
+      <label for="s2">เสียงเกม</label><input id="s2" type="range" min="0" max="1" step="0.05" data-set="vol">
+      <label for="s3">เพลง</label><input id="s3" type="range" min="0" max="1" step="0.05" data-set="mus">
+      <label for="s4">กราฟิก</label><select id="s4" data-set="q"><option value="0">ประหยัด</option><option value="1">กลาง</option><option value="2">สวยสุด</option></select>
+      <label for="s5">ฉากคัตซีน</label><select id="s5" data-set="intro"><option value="1">ย่อฉากปล่อยตัวเมื่อเล่นซ้ำ</option><option value="2">เต็มทุกครั้ง</option><option value="0">ปิด</option></select>
+    </div><div class="row"><button id="help">ดูปุ่มควบคุม</button><button id="full">เต็มจอ</button></div>
+    <div id="keys"><b>W A S D</b><span>เคลื่อนที่</span><b>เมาส์</b><span>เล็ง</span><b>คลิกซ้าย / ขวา</b><span>อาวุธมือขวา / มือซ้าย</span><b>Q</b><span>อาวุธหลัง</span><b>Space</b><span>กระโดด กดค้างเพื่อบินขึ้น</span><b>Shift</b><span>หลบเร็ว (Quick Boost)</span><b>E</b><span>พุ่งยาว ชนศัตรูได้</span><b>F</b><span>สกิลประจำโครง</span><b>V</b><span>Overdrive เมื่อเกจส้มเต็ม</span><b>T / คลิกกลาง</b><span>ล็อกเป้า</span><b>R</b><span>บรรจุกระสุน</span><b>G</b><span>ลงจากหุ่น / ขึ้นหุ่น / เรียกหุ่นใหม่</span><b>จอย</b><span>RT LT ยิง, RB หลัง, LB สกิล, A ขึ้น, B หลบ, L3 พุ่ง, R3 ล็อก, Y Overdrive, ↓ นักบิน</span></div></div></div>
+  </section>
+</main>
+
+<style>
+.mod{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,14,13,.55);overflow:auto;padding:16px}.mod .pan{width:min(480px,100%);background:rgba(13,23,21,.94);padding:22px;gap:14px}.mod h2{font-size:32px;line-height:1.2}
+#oH{display:flex;justify-content:space-between;align-items:center;gap:16px}#oT{font:italic 700 46px/1.2 "Chakra Petch",sans-serif}#oT.w{color:#ffd34d}#oG{font:italic 700 74px/1 "Chakra Petch",sans-serif;color:var(--pink)}
+#oS{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}#oS b{display:block;font-size:20px}#oS span{font-size:13px;color:var(--dim)}#oB .me{box-shadow:inset 0 0 0 1px var(--mint)}
+</style>
+<div class="mod" data-s="pause" hidden><div class="pan"><h2>หยุดพัก</h2><p id="pOnline" hidden>ห้องออนไลน์ไม่หยุดเวลา หุ่นของคุณยังโดนยิงได้</p>
+  <div class="set"><label for="t1">ความไวเมาส์</label><input id="t1" type="range" min="0.2" max="3" step="0.05" data-set="sens"><label for="t2">เสียงเกม</label><input id="t2" type="range" min="0" max="1" step="0.05" data-set="vol"><label for="t3">เพลง</label><input id="t3" type="range" min="0" max="1" step="0.05" data-set="mus"><label for="t4">กราฟิก</label><select id="t4" data-set="q"><option value="0">ประหยัด</option><option value="1">กลาง</option><option value="2">สวยสุด</option></select></div>
+  <div class="row"><button id="pGo" class="pri">เล่นต่อ</button><button id="pRe">เริ่มใหม่</button><button id="pQuit">กลับเมนู</button></div></div></div>
+<div class="mod" data-s="over" hidden><div class="pan"><div id="oH"><div><div id="oT">ชนะ!</div><p id="oD"></p></div><div id="oG">S</div></div><div id="oS"></div><ul id="oB"></ul><p id="oWait" hidden>รอหัวหน้าห้องเริ่มรอบใหม่</p><div class="row"><button id="oAgain" class="pri">เล่นอีกครั้ง</button><button id="oMenu">กลับเมนู</button></div></div></div>
+
+<style>
+#touch{position:fixed;inset:0;display:none;touch-action:none}body.touch[data-scr=play] #touch{display:block}
+#stick{position:absolute;left:104px;top:calc(100% - 118px);width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid rgba(244,240,226,.45);border-radius:50%;opacity:.35;pointer-events:none}#knob{position:absolute;inset:30px;border-radius:50%;background:rgba(244,240,226,.55)}
+#touch button{position:absolute;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;font-size:14px;font-weight:700;background:rgba(13,23,21,.5);border:1.5px solid rgba(244,240,226,.5);transform:translate(50%,50%)}#touch button.on{background:rgba(255,79,147,.7)}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-80px);background:#f4f0e2;color:#14211e;padding:9px 18px;border-radius:4px;font-weight:600;transition:transform .25s;z-index:9;max-width:90vw}#toast.on{transform:translate(-50%,0)}
+</style>
+<div id="touch"><div id="stick"><div id="knob"></div></div>
+  <button data-k="R" style="right:84px;bottom:92px;width:84px;height:84px;font-size:17px">ยิงขวา</button><button data-k="L" style="right:176px;bottom:66px;width:66px;height:66px">ซ้าย</button><button data-k="B" style="right:174px;bottom:142px">หลัง</button><button data-k="qb" style="right:112px;bottom:186px">หลบ</button><button data-k="jump" style="right:44px;bottom:184px;width:64px;height:64px">ขึ้น</button><button data-k="ab" style="right:246px;bottom:108px">พุ่ง</button><button data-k="sk" style="right:244px;bottom:42px">สกิล</button><button data-k="od" style="right:44px;bottom:256px">OD</button><button data-k="lock" style="right:112px;bottom:256px">ล็อก</button><button data-k="ej" style="right:180px;bottom:214px">นักบิน</button><button data-k="pause" style="right:34px;bottom:calc(100% - 62px);width:44px;height:44px" aria-label="หยุด">II</button></div>
+<div id="toast" role="status"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/post.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/mech.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/launch.js"></script>
+<script src="js/cine.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="js/p2p.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+<script>Main.boot();</script>
+</body>
+</html>
