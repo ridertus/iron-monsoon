@@ -20,7 +20,7 @@ class P2PRoom {
   open() {
     return new Promise((ok, no) => {
       if (typeof Peer === 'undefined') return no(new Error('โหลดระบบออนไลน์ไม่ได้ ลองรีเฟรช')); let done = false; const fail = m => { if (done) return; done = true; this.kill(); no(new Error(m)); }, good = () => { if (done) return; this._fail = null; done = true; clearTimeout(tm); ok(this); };
-      this._fail = fail; const tm = setTimeout(() => fail(this.host ? 'ติดต่อเซิร์ฟเวอร์จับคู่ไม่ได้ ลองใหม่อีกครั้ง' : 'ต่อเข้าเครื่องหัวหน้าห้องไม่ติด ลองใหม่ หรือสลับไปใช้เน็ตมือถือ'), 20000);
+      this._fail = fail; const tm = setTimeout(() => fail(this.host ? 'ติดต่อเซิร์ฟเวอร์จับคู่ไม่ได้ ลองใหม่อีกครั้ง' : 'ต่อเข้าเครื่องหัวหน้าห้องไม่ติด ลองอีกครั้ง ถ้ายังไม่ได้ให้คนอื่นเป็นหัวหน้าห้องแทน'), 20000);
       const p = this.p = this.host ? new Peer(P2P.PRE + this.code, P2P.opt()) : new Peer(P2P.opt());
       p.on('error', e => { const k = e && e.type; if (k === 'peer-unavailable') fail('ไม่พบห้องรหัส ' + this.code.toUpperCase() + ' เช็กรหัสกับหัวหน้าห้องอีกที'); else if (k === 'unavailable-id') fail('รหัสซ้ำ'); else if (k === 'browser-incompatible') fail('เบราว์เซอร์นี้เล่นออนไลน์ไม่ได้ ลอง Chrome หรือ Edge'); else fail('ต่ออินเทอร์เน็ตกับเซิร์ฟเวอร์จับคู่ไม่ได้ ลองใหม่อีกครั้ง'); });
       p.on('disconnected', () => { if (!this.dead) setTimeout(() => { if (!this.dead && !p.destroyed && p.disconnected) try { p.reconnect(); } catch (e) { } }, 1500); }); /* หลุดจากตัวจับคู่ ไม่กระทบคนที่ต่ออยู่ */
@@ -55,7 +55,7 @@ class P2PRoom {
   }
   mark(l, id, keys) { let s = l.d.get(id); if (!s) l.d.set(id, s = new Set()); for (const k of keys) s.add(k); }
   del(id) { const v = this.S.get(id); if (!v || id === this.me) return; this.S.delete(id); this.ch.left.push(this.wrap(id, v)); this.flush(); if (this.host) for (const l of this.L.values()) if (l.id && l.id !== id) { l.d.delete(id); l.gone.push(id); } }
-  drop(l) { if (l.dead) return; l.dead = true; this.L.delete(l.c); try { l.c.close(); } catch (e) { } if (this.dead) return; if (this.host) { if (l.id) this.del(l.id); } else if (this._fail) this._fail('ต่อเข้าเครื่องหัวหน้าห้องไม่ติด ลองใหม่ หรือสลับไปใช้เน็ตมือถือ'); else this.close('หัวหน้าห้องออกแล้ว หรือเน็ตหลุด'); }
+  drop(l) { if (l.dead) return; l.dead = true; this.L.delete(l.c); try { l.c.close(); } catch (e) { } if (this.dead) return; if (this.host) { if (l.id) this.del(l.id); } else if (this._fail) this._fail('ต่อเข้าเครื่องหัวหน้าห้องไม่ติด ลองอีกครั้ง ถ้ายังไม่ได้ให้คนอื่นเป็นหัวหน้าห้องแทน'); else this.close('หัวหน้าห้องออกแล้ว หรือเน็ตหลุด'); }
 
   tick() {
     const now = performance.now(); for (const l of [...this.L.values()]) {
